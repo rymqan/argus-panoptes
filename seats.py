@@ -85,9 +85,9 @@ def dates():
 
 
 def wanted(d, t):
-    """Weekday: evening only. Weekend: anything but morning. Nothing that starts too late."""
+    """Weekday: evening only. Weekend: anything but morning. Late shows count too."""
     weekend = datetime.strptime(d, "%Y-%m-%d").weekday() >= 5
-    return ("12:00" if weekend else "18:00") <= t <= "22:30"
+    return ("12:00" if weekend else "18:00") <= t
 
 
 # --------------------------------------------------------------------------- Kinopark
