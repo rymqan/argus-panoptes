@@ -13,9 +13,11 @@ import sys
 import urllib.request
 from datetime import date, datetime, timedelta
 
-# Every word of MOVIE must appear in the title, in any case and order: "Дюна вторая" matches
-# "Дюна: Часть вторая" but not Part One (plain "Дюна", already watched) or Part Three (booked).
-MOVIE = os.environ.get("MOVIE", "Дюна вторая")
+# MOVIE lists films separated by ";". A title matches a film when every word of it appears,
+# in any case and order: "Дюна вторая" matches "Дюна: Часть вторая" but not Part One or Three.
+# Avengers: Doomsday is titled "Мстители: Судный день" in KZ, so both spellings are listed.
+MOVIE = os.environ.get("MOVIE", "Дюна вторая; Мстители судный день; Мстители дум; Avengers doomsday")
+FILMS = [f.lower().split() for f in MOVIE.split(";") if f.strip()]
 DAYS = int(os.environ.get("DAYS", "60"))   # Kinopark opens presale ~6 weeks ahead; Chaplin only ~2 days
 ONLY_IMAX = os.environ.get("ONLY_IMAX", "1") == "1"
 # Comma-separated title substrings to skip, on top of the MOVIE match.
@@ -24,7 +26,7 @@ EXCLUDE = [x.strip().lower() for x in os.environ.get("EXCLUDE", "").split(",") i
 
 def title_ok(title):
     t = (title or "").lower()
-    return all(w in t for w in MOVIE.lower().split()) and not any(x in t for x in EXCLUDE)
+    return any(all(w in t for w in f) for f in FILMS) and not any(x in t for x in EXCLUDE)
 STATE_FILE = "seats_state.json"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
 
