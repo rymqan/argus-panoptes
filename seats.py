@@ -340,6 +340,14 @@ def render_png(plan, pick, title, subtitle, badge=None):
 
 # --------------------------------------------------------------------------- telegram
 
+def tg(req, timeout):
+    """Call the Bot API; on HTTP errors show Telegram's own description, not just the status."""
+    try:
+        return json.load(urllib.request.urlopen(req, timeout=timeout))
+    except urllib.error.HTTPError as e:
+        sys.exit(f"Telegram API error {e.code}: {e.read().decode('utf-8', 'replace')}")
+
+
 def send_photo(png, caption):
     boundary = "----seatmap7f3a"
     parts = []
@@ -352,7 +360,7 @@ def send_photo(png, caption):
     req = urllib.request.Request(
         f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendPhoto",
         data=b"".join(parts), headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
-    resp = json.load(urllib.request.urlopen(req, timeout=60))
+    resp = tg(req, 60)
     if not resp.get("ok"):
         sys.exit(f"Telegram API error: {resp}")
     print(f"photo sent, message_id={resp['result']['message_id']}")
@@ -364,7 +372,7 @@ def send(text):
     req = urllib.request.Request(
         f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendMessage",
         data=payload, headers={"Content-Type": "application/json"})
-    resp = json.load(urllib.request.urlopen(req, timeout=30))
+    resp = tg(req, 30)
     if not resp.get("ok"):
         sys.exit(f"Telegram API error: {resp}")
     print(f"sent, message_id={resp['result']['message_id']}")
